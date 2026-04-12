@@ -26,17 +26,14 @@ spec:
         - image: nginx
           name: nginx
           volumeMounts:
-            # Mount the main config file
-            - mountPath: /etc/nginx/nginx.conf
-              subPath: nginx.conf
-              name: nginx-config-vol
-              readOnly: true
-            # Mount the entire conf.d directory
-            - mountPath: /etc/nginx/conf.d
-              subPath: conf.d
-              name: nginx-config-vol
-            # Mount the SSL directory
-            - mountPath: /etc/nginx/ssl/live
+            - mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org
+              subPath: lasagnes  # The folder name on your Ubuntu server
+              name: nginx-ssl-vol
+            - mountPath: /etc/nginx/ssl/live/casques.duckdns.org
+              subPath: casques
+              name: nginx-ssl-vol
+            - mountPath: /etc/nginx/ssl/live/italiens.duckdns.org
+              subPath: italiens
               name: nginx-ssl-vol
       volumes:
         - name: nginx-config-vol
