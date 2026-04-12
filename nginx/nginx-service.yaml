@@ -2,16 +2,12 @@ apiVersion: v1
 kind: Service
 metadata:
   name: nginx
-  labels:
-    io.kompose.service: nginx
 spec:
   type: NodePort
   ports:
     - name: "443"
       port: 443
       targetPort: 443
-      nodePort: 30443 # This is the port Godzilla will listen on
+      nodePort: 30443
   selector:
     io.kompose.service: nginx
-  externalIPs:
-    - 192.168.0.5 # Your server's IP
