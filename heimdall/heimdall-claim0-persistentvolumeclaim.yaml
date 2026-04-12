@@ -1,10 +1,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  labels:
-    io.kompose.service: heimdall-claim0
   name: heimdall-claim0
 spec:
+  storageClassName: manual  # MUST match the PV above
   accessModes:
     - ReadWriteOnce
   resources:
