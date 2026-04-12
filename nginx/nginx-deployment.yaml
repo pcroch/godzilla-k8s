@@ -23,68 +23,25 @@ spec:
         io.kompose.service: nginx
     spec:
       containers:
-        - env:
-            - name: TZ
-              value: Etc/Brussels
-          image: nginx
+        - image: nginx
           name: nginx
-          ports:
-            - containerPort: 80
-              protocol: TCP
-            - containerPort: 443
-              protocol: TCP
           volumeMounts:
+            # Mount the main config file
             - mountPath: /etc/nginx/nginx.conf
-              name: nginx-claim0
+              subPath: nginx.conf
+              name: nginx-config-vol
               readOnly: true
-            - mountPath: /etc/nginx/conf.d/jellyfin.conf
-              name: nginx-claim1
-            - mountPath: /etc/nginx/conf.d/vault.conf
-              name: nginx-claim2
-            - mountPath: /etc/nginx/conf.d/photoprism.conf
-              name: nginx-claim3
-            - mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org/fullchain.pem
-              name: nginx-claim4
-            - mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org/privkey.pem
-              name: nginx-claim5
-            - mountPath: /etc/nginx/ssl/live/casques.duckdns.org/fullchain.pem
-              name: nginx-claim6
-            - mountPath: /etc/nginx/ssl/live/casques.duckdns.org/privkey.pem
-              name: nginx-claim7
-            - mountPath: /etc/nginx/ssl/live/italiens.duckdns.org/fullchain.pem
-              name: nginx-claim8
-            - mountPath: /etc/nginx/ssl/live/italiens.duckdns.org/privkey.pem
-              name: nginx-claim9
-      restartPolicy: Always
+            # Mount the entire conf.d directory
+            - mountPath: /etc/nginx/conf.d
+              subPath: conf.d
+              name: nginx-config-vol
+            # Mount the SSL directory
+            - mountPath: /etc/nginx/ssl/live
+              name: nginx-ssl-vol
       volumes:
-        - name: nginx-claim0
+        - name: nginx-config-vol
           persistentVolumeClaim:
-            claimName: nginx-claim0
-            readOnly: true
-        - name: nginx-claim1
+            claimName: nginx-config-pvc
+        - name: nginx-ssl-vol
           persistentVolumeClaim:
-            claimName: nginx-claim1
-        - name: nginx-claim2
-          persistentVolumeClaim:
-            claimName: nginx-claim2
-        - name: nginx-claim3
-          persistentVolumeClaim:
-            claimName: nginx-claim3
-        - name: nginx-claim4
-          persistentVolumeClaim:
-            claimName: nginx-claim4
-        - name: nginx-claim5
-          persistentVolumeClaim:
-            claimName: nginx-claim5
-        - name: nginx-claim6
-          persistentVolumeClaim:
-            claimName: nginx-claim6
-        - name: nginx-claim7
-          persistentVolumeClaim:
-            claimName: nginx-claim7
-        - name: nginx-claim8
-          persistentVolumeClaim:
-            claimName: nginx-claim8
-        - name: nginx-claim9
-          persistentVolumeClaim:
-            claimName: nginx-claim9
+            claimName: nginx-ssl-pvc
