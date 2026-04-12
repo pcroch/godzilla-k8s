@@ -27,66 +27,31 @@ spec:
             - name: JELLYFIN_PublishedServerUrl
               value: http://192.168.0.5
             - name: PGID
-              value: "0"
+              value: "0" # Root as requested
             - name: PUID
               value: "0"
             - name: TZ
               value: Etc/Brussels
           image: lscr.io/linuxserver/jellyfin:latest
           name: jellyfin
-          ports:
-            - containerPort: 8096
-              protocol: TCP
-            - containerPort: 8920
-              protocol: TCP
-          resources:
-            limits:
-              cpu: "3"
           volumeMounts:
+            # Media Mounts
             - mountPath: /data/movies
-              name: jellyfin-claim0
+              subPath: movies
+              name: media-vol
             - mountPath: /data/tvshows
-              name: jellyfin-claim1
+              subPath: tvshows
+              name: media-vol
             - mountPath: /data/perles
-              name: jellyfin-claim2
-            - mountPath: /config/cache
-              name: jellyfin-claim3
+              subPath: pearl
+              name: media-vol
+            # Config Mounts
             - mountPath: /config
-              name: jellyfin-claim4
-            - mountPath: /config/data
-              name: jellyfin-claim5
-            - mountPath: /config/data/metadata
-              name: jellyfin-claim6
-            - mountPath: /config/cache/transcodes
-              name: jellyfin-claim7
-            - mountPath: /config/log
-              name: jellyfin-claim8
-      restartPolicy: Always
-      volumes:
-        - name: jellyfin-claim0
-          persistentVolumeClaim:
-            claimName: jellyfin-claim0
-        - name: jellyfin-claim1
-          persistentVolumeClaim:
-            claimName: jellyfin-claim1
-        - name: jellyfin-claim2
-          persistentVolumeClaim:
-            claimName: jellyfin-claim2
-        - name: jellyfin-claim3
-          persistentVolumeClaim:
-            claimName: jellyfin-claim3
-        - name: jellyfin-claim4
-          persistentVolumeClaim:
-            claimName: jellyfin-claim4
-        - name: jellyfin-claim5
-          persistentVolumeClaim:
-            claimName: jellyfin-claim5
-        - name: jellyfin-claim6
-          persistentVolumeClaim:
-            claimName: jellyfin-claim6
-        - name: jellyfin-claim7
-          persistentVolumeClaim:
-            claimName: jellyfin-claim7
-        - name: jellyfin-claim8
-          persistentVolumeClaim:
-            claimName: jellyfin-claim8
+              name: config-vol
+          volumes:
+            - name: media-vol
+              persistentVolumeClaim:
+                claimName: jellyfin-media-pvc
+            - name: config-vol
+              persistentVolumeClaim:
+                claimName: jellyfin-config-pvc
