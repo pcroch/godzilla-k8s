@@ -1,9 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.34.0 (cbf2835db)
   labels:
     io.kompose.service: jellyfin
   name: jellyfin
@@ -16,9 +13,6 @@ spec:
     type: Recreate
   template:
     metadata:
-      annotations:
-        kompose.cmd: kompose convert
-        kompose.version: 1.34.0 (cbf2835db)
       labels:
         io.kompose.service: jellyfin
     spec:
@@ -27,15 +21,17 @@ spec:
             - name: JELLYFIN_PublishedServerUrl
               value: http://192.168.0.5
             - name: PGID
-              value: "0" # Root as requested
+              value: "0"
             - name: PUID
               value: "0"
             - name: TZ
               value: Etc/Brussels
           image: lscr.io/linuxserver/jellyfin:latest
           name: jellyfin
+          ports:
+            - containerPort: 8096
+              protocol: TCP
           volumeMounts:
-            # Media Mounts
             - mountPath: /data/movies
               subPath: movies
               name: media-vol
@@ -45,13 +41,13 @@ spec:
             - mountPath: /data/perles
               subPath: pearl
               name: media-vol
-            # Config Mounts
             - mountPath: /config
               name: config-vol
-          volumes:
-            - name: media-vol
-              persistentVolumeClaim:
-                claimName: jellyfin-media-pvc
-            - name: config-vol
-              persistentVolumeClaim:
-                claimName: jellyfin-config-pvc
+      # IMPORTANT: volumes is at the same level as containers
+      volumes:
+        - name: media-vol
+          persistentVolumeClaim:
+            claimName: jellyfin-media-pvc
+        - name: config-vol
+          persistentVolumeClaim:
+            claimName: jellyfin-config-pvc
