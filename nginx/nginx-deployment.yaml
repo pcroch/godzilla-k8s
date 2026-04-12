@@ -25,6 +25,9 @@ spec:
       containers:
         - image: nginx
           name: nginx
+          ports:
+            - containerPort: 443 # Removed port 80
+              protocol: TCP
           volumeMounts:
             - mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org
               subPath: lasagnes  # The folder name on your Ubuntu server

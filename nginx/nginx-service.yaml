@@ -1,19 +1,17 @@
 apiVersion: v1
 kind: Service
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.34.0 (cbf2835db)
+  name: nginx
   labels:
     io.kompose.service: nginx
-  name: nginx
 spec:
+  type: NodePort
   ports:
-    - name: "80"
-      port: 80
-      targetPort: 80
     - name: "443"
       port: 443
       targetPort: 443
+      nodePort: 30443 # This is the port Godzilla will listen on
   selector:
     io.kompose.service: nginx
+  externalIPs:
+    - 192.168.0.5 # Your server's IP
