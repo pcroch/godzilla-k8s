@@ -5,6 +5,7 @@ metadata:
     io.kompose.service: duckdns-claim0
   name: duckdns-claim0
 spec:
+  storageClassName: manual  # <--- CRITICAL: Add this line
   accessModes:
     - ReadWriteOnce
   resources:
