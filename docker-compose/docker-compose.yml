@@ -1,0 +1,181 @@
+services:
+  heimdall:
+    image: lscr.io/linuxserver/heimdall:latest
+    container_name: heimdall
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - /docker-images/heimdall/config:/config
+    ports:
+      - 9999:80
+    restart: unless-stopped
+  jellyfin:
+    container_name: jellyfin
+    ports:
+     - 8096:8096
+     - 8920:8920
+    deploy:
+      resources:
+        limits:
+          cpus: '3.00'
+    environment:
+     - PUID=0
+     - PGID=0
+     - TZ=Etc/Brussels
+     - JELLYFIN_PublishedServerUrl=http://192.168.0.5
+    image: lscr.io/linuxserver/jellyfin:latest
+    restart: unless-stopped
+    volumes:
+     - /media/share/video/movies:/data/movies
+     - /media/share/video/tvshows:/data/tvshows
+     - /media/share/video/pearl:/data/perles
+     - /docker-images/jellyfin/cache:/config/cache
+     - /docker-images/jellyfin/config:/config
+     - /docker-images/jellyfin/data:/config/data
+     - /docker-images/jellyfin/data/metadata:/config/data/metadata
+     - /docker-images/jellyfin/cache/transcodes:/config/cache/transcodes
+     - /docker-images/jellyfin/log:/config/log
+  vaultwarden:
+    container_name: vaultwarden
+    ports:
+      - 8888:80
+    volumes:
+      - /docker-images/vaultwarden:/data
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+     SIGNUPS_ALLOWED: "false" # Change to false after first login
+     DOMAIN: "https://italiens.duckdns.org" 
+    restart: unless-stopped
+    image: vaultwarden/server
+  duckdns:
+    container_name: duckdns
+    environment:
+      - PUID=1001
+      - PGID=1001
+      - TZ=Etc/Brussels
+      - SUBDOMAINS=lasagnes,casques,italiens,claviers
+      - TOKEN=822e6404-f679-436f-b1a6-6fa0d918f5f7
+      - LOG_FILE=true
+    volumes:
+      - /docker-images/duckdns:/config
+    restart: unless-stopped
+    image: lscr.io/linuxserver/duckdns:latest
+  nginx:
+    container_name: nginx
+    environment:
+      - TZ=Etc/Brussels
+    ports:
+      - 80:80
+      - 443:443
+    restart: unless-stopped
+    volumes:
+      - /docker-images/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /docker-images/nginx/conf.d/jellyfin.conf:/etc/nginx/conf.d/jellyfin.conf
+      - /docker-images/nginx/conf.d/vault.conf:/etc/nginx/conf.d/vault.conf
+      - /docker-images/nginx/conf.d/photoprism.conf:/etc/nginx/conf.d/photoprism.conf
+      - /docker-images/nginx/ssl/lasagnes/fullchain.pem:/etc/nginx/ssl/live/lasagnes.duckdns.org/fullchain.pem
+      - /docker-images/nginx/ssl/lasagnes/privkey.pem:/etc/nginx/ssl/live/lasagnes.duckdns.org/privkey.pem
+      - /docker-images/nginx/ssl/casques/fullchain.pem:/etc/nginx/ssl/live/casques.duckdns.org/fullchain.pem
+      - /docker-images/nginx/ssl/casques/privkey.pem:/etc/nginx/ssl/live/casques.duckdns.org/privkey.pem
+      - /docker-images/nginx/ssl/italiens/fullchain.pem:/etc/nginx/ssl/live/italiens.duckdns.org/fullchain.pem
+      - /docker-images/nginx/ssl/italiens/privkey.pem:/etc/nginx/ssl/live/italiens.duckdns.org/privkey.pem
+    image: nginx
+  transmission:
+    container_name: transmission
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Etc/UTC/Brussels
+      - TRANSMISSION_WEB_HOME
+      - USER
+      - PASS
+      - WHITELIST
+      - PEERPORT
+      - HOST_WHITELIST
+    ports:
+      - 9091:9091
+      - 51413:51413
+      - 51413:51413/udp
+    volumes:
+      - /docker-images/transmission-config:/config
+      - /media/share/video/downloads:/downloads # downloads path should be removd from media file
+      - /media/share/video:/watch
+    restart: unless-stopped
+    image: lscr.io/linuxserver/transmission:latest
+  watchtower:
+    restart: unless-stopped
+    container_name: watchtower
+    image: containrrr/watchtower
+    command:
+      - --cleanup=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  homebridge:
+    image: homebridge/homebridge:latest
+    container_name: homebridge
+    restart: always
+    network_mode: host
+    volumes:
+      - /docker-images/homebridge:/homebridge
+    logging:
+      driver: json-file
+      options:
+        max-size: "10mb"
+        max-file: "1"
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE #optional
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - SERVERURL=auto #optional
+      - SERVERPORT=51820 #optional
+      - PEERS=2 #optional
+      - PEERDNS=auto #optional
+      - INTERNAL_SUBNET=10.13.13.0 #optional
+      - ALLOWEDIPS=0.0.0.0/0 #optional
+      - PERSISTENTKEEPALIVE_PEERS= #optional
+      - LOG_CONFS=true #optional
+    volumes:
+      - /docker-images/wiregard/config:/config
+      - /lib/modules:/lib/modules #optional
+    ports:
+      - 51820:51820/udp
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+     - '3000:3000'
+  homeassistant:
+    image: lscr.io/linuxserver/homeassistant:latest
+    container_name: homeassistant
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/Brussels
+    volumes:
+      - /docker-images/homeassistant:/config
+    ports:
+      - 8123:8123 #optional
+    restart: unless-stopped
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    restart: unless-stopped
+    security_opt:
+      - apparmor=unconfined
+    volumes:
+      - /docker-images/matter-server/data:/data
+      - /docker-images/matter-server/run/dbus:/run/dbus:ro
+    network_mode: host
