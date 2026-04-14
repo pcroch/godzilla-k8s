@@ -1,53 +1,36 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    io.kompose.service: jellyfin
-  name: jellyfin
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      io.kompose.service: jellyfin
-  strategy:
-    type: Recreate
-  template:
-    metadata:
-      labels:
-        io.kompose.service: jellyfin
-    spec:
-      containers:
-        - env:
-            - name: JELLYFIN_PublishedServerUrl
-              value: http://192.168.0.5
-            - name: PGID
-              value: "0"
-            - name: PUID
-              value: "0"
-            - name: TZ
-              value: Etc/Brussels
-          image: lscr.io/linuxserver/jellyfin:latest
-          name: jellyfin
-          ports:
-            - containerPort: 8096
-              protocol: TCP
-          volumeMounts:
-            - mountPath: /data/movies
-              subPath: movies
-              name: media-vol
-            - mountPath: /data/tvshows
-              subPath: tvshows
-              name: media-vol
-            - mountPath: /data/perles
-              subPath: pearl
-              name: media-vol
-            - mountPath: /config
-              name: config-vol
-      # IMPORTANT: volumes is at the same level as containers
-      volumes:
-        - name: media-vol
-          persistentVolumeClaim:
-            claimName: jellyfin-media-pvc
-        - name: config-vol
-          persistentVolumeClaim:
-            claimName: jellyfin-config-pvc
+containers:
+  - name: jellyfin
+    image: lscr.io/linuxserver/jellyfin:latest
+    env:
+      - name: JELLYFIN_PublishedServerUrl
+        value: "http://192.168.0.5"
+      - name: PGID
+        value: "0"
+      - name: PUID
+        value: "0"
+      - name: TZ
+        value: "Etc/Brussels"
+    ports:
+      - containerPort: 8096
+      - containerPort: 8920
+    volumeMounts:
+      # Media Mounts
+      - mountPath: /data/movies
+        name: media-vol
+        subPath: movies
+      - mountPath: /data/tvshows
+        name: media-vol
+        subPath: tvshows
+      - mountPath: /data/perles
+        name: media-vol
+        subPath: pearl
+      # Config Mounts (Matching your Compose structure)
+      - mountPath: /config
+        name: config-vol
+        subPath: config
+      - mountPath: /config/cache
+        name: config-vol
+        subPath: cache
+      - mountPath: /config/log
+        name: config-vol
+        subPath: log
