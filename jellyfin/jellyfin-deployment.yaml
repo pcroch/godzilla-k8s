@@ -43,7 +43,6 @@ spec:
               name: media-vol
             - mountPath: /config
               name: config-vol
-              subPath: config  # <--- ADD THIS LINE
       # IMPORTANT: volumes is at the same level as containers
       volumes:
         - name: media-vol
