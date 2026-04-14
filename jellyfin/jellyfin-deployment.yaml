@@ -41,7 +41,23 @@ spec:
             - mountPath: /data/perles
               subPath: pearl
               name: media-vol
+            - mountPath: /config/cache
+              subPath: cache
+              name: config-vol
             - mountPath: /config
+              subPath: config
+              name: config-vol
+            - mountPath: /config/data
+              subPath: data
+              name: config-vol
+            - mountPath: /data/metadata
+              subPath: data/metadata
+              name: config-vol
+            - mountPath: /config/cache/transcodes
+              subPath: cache/transcodes
+              name: config-vol
+            - mountPath: /config/log
+              subPath: log
               name: config-vol
       # IMPORTANT: volumes is at the same level as containers
       volumes:

@@ -22,4 +22,4 @@ spec:
     - ReadWriteOnce
   storageClassName: manual
   hostPath:
-    path: /docker-images/jellyfin/config # Physical location of your app settings
+    path: /docker-images/jellyfin # Physical location of your app settings
