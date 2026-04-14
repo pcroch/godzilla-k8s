@@ -1,15 +1,16 @@
+---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: jellyfin-media-pv
 spec:
   capacity:
-    storage: 10Ti # Just a label; it won't actually take up 10TB of space
+    storage: 10Ti
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
   hostPath:
-    path: /media/share/video # Physical location of your movies/shows
+    path: /media/share/video
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -22,4 +23,105 @@ spec:
     - ReadWriteOnce
   storageClassName: manual
   hostPath:
-    path: /docker-images/jellyfin # Physical location of your app settings
+    path: /docker-images/jellyfin
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-media-pvc
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Ti
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-config-pvc
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin
+  labels:
+    io.kompose.service: jellyfin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: jellyfin
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        io.kompose.service: jellyfin
+    spec:
+      containers:
+        - name: jellyfin
+          image: lscr.io/linuxserver/jellyfin:latest
+          env:
+            - name: JELLYFIN_PublishedServerUrl
+              value: "http://192.168.0.5"
+            - name: PGID
+              value: "0"
+            - name: PUID
+              value: "0"
+            - name: TZ
+              value: "Etc/Brussels"
+          ports:
+            - containerPort: 8096
+            - containerPort: 8920
+          resources:
+            limits:
+              cpu: "3"
+          volumeMounts:
+            - mountPath: /data/movies
+              name: media-vol
+              subPath: movies
+            - mountPath: /data/tvshows
+              name: media-vol
+              subPath: tvshows
+            - mountPath: /data/perles
+              name: media-vol
+              subPath: pearl
+            - mountPath: /config
+              name: config-vol
+              subPath: config
+      volumes:
+        - name: media-vol
+          persistentVolumeClaim:
+            claimName: jellyfin-media-pvc
+        - name: config-vol
+          persistentVolumeClaim:
+            claimName: jellyfin-config-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+  labels:
+    io.kompose.service: jellyfin
+spec:
+  type: NodePort
+  ports:
+    - name: "8096"
+      port: 8096
+      targetPort: 8096
+      nodePort: 8096
+    - name: "8920"
+      port: 8920
+      targetPort: 8920
+      nodePort: 8920
+  selector:
+    io.kompose.service: jellyfin
