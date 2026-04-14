@@ -4,11 +4,11 @@ metadata:
   name: nginx-config-pv
 spec:
   capacity:
-    storage: 100Mi
+    storage: 1Gi
   accessModes: [ReadWriteOnce]
   storageClassName: manual
   hostPath:
-    path: /docker-images/nginx # This covers nginx.conf AND the conf.d folder
+    path: /docker-images/nginx # Points to your root nginx folder
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -16,8 +16,8 @@ metadata:
   name: nginx-ssl-pv
 spec:
   capacity:
-    storage: 100Mi
+    storage: 1Gi
   accessModes: [ReadWriteOnce]
   storageClassName: manual
   hostPath:
-    path: /docker-images/nginx/ssl # This covers all your DuckDNS cert folders
+    path: /docker-images/nginx/ssl # Points to your root ssl folder

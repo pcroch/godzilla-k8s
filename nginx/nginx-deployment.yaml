@@ -13,35 +13,38 @@ spec:
         io.kompose.service: nginx
     spec:
       containers:
-        - image: nginx
-          name: nginx
+        - name: nginx
+          image: nginx
+          env:
+            - name: TZ
+              value: Etc/Brussels
           ports:
+            - containerPort: 80
             - containerPort: 443
           volumeMounts:
-            # MOUNT THE CONFIG FOLDER
-            - mountPath: /etc/nginx/conf.d
-              name: nginx-config-vol
-              subPath: conf.d # This maps your /docker-images/nginx/conf.d folder
-
-            # MOUNT THE MAIN NGINX.CONF (Optional but recommended if custom)
-            - mountPath: /etc/nginx/nginx.conf
-              name: nginx-config-vol
+            # Main Config File
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
-
-            # SSL MOUNTS (Keep these as you had them)
-            - mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org
+              readOnly: true
+            # The whole conf.d directory
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+              subPath: conf.d
+            # SSL Certificates (mapping the live structure)
+            - name: nginx-ssl
+              mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org
               subPath: lasagnes
-              name: nginx-ssl-vol
-            - mountPath: /etc/nginx/ssl/live/casques.duckdns.org
+            - name: nginx-ssl
+              mountPath: /etc/nginx/ssl/live/casques.duckdns.org
               subPath: casques
-              name: nginx-ssl-vol
-            - mountPath: /etc/nginx/ssl/live/italiens.duckdns.org
+            - name: nginx-ssl
+              mountPath: /etc/nginx/ssl/live/italiens.duckdns.org
               subPath: italiens
-              name: nginx-ssl-vol
       volumes:
-        - name: nginx-config-vol
+        - name: nginx-config
           persistentVolumeClaim:
             claimName: nginx-config-pvc
-        - name: nginx-ssl-vol
+        - name: nginx-ssl
           persistentVolumeClaim:
             claimName: nginx-ssl-pvc
