@@ -1,0 +1,26 @@
+# LE DISQUE PHYSIQUE (PV)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: matter-data-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  hostPath:
+    path: /docker-images/matter-server/data # Ton dossier sur Godzilla
+---
+# LA DEMANDE DE L'APPLICATION (PVC)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: matter-server-claim0
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 1Gi
