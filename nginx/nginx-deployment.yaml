@@ -12,6 +12,7 @@ spec:
       labels:
         io.kompose.service: nginx
     spec:
+      hostNetwork: true
       containers:
         - name: nginx
           image: nginx
