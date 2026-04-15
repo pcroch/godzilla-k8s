@@ -24,6 +24,7 @@ spec:
               value: "false"
           ports:
             - containerPort: 80
+            - hostPort: 8888 # MAPPE le port 80 du container sur le 8888 de l'hôte
           volumeMounts:
             - mountPath: /data
               name: vaultwarden-storage
