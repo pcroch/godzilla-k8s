@@ -1,15 +1,13 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: homeassistant-pv  # The unique name for this storage "plug"
-  labels:
-    type: local
+  name: homeassistant-pv
 spec:
-  storageClassName: manual
   capacity:
-    storage: 10Gi         # Must be equal to or larger than what the PVC asks for
+    storage: 10Gi
   accessModes:
-    - ReadWriteOnce       # Standard for a single app disk
-  persistentVolumeReclaimPolicy: Retain  # Safety: Keeps data if you delete the PVC
+    - ReadWriteOnce
+  storageClassName: manual
+  persistentVolumeReclaimPolicy: Retain
   hostPath:
-    path: /docker-images/homeassistant  # EXACT path to your old Docker files
+    path: /docker-images/homeassistant  # The actual path on Godzilla

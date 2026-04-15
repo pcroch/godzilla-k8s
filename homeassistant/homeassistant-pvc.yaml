@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: homeassistant-claim0  # This MUST match what is in your Deployment
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual    # This MUST match the PV
+  resources:
+    requests:
+      storage: 10Gi           # This MUST match (or be smaller than) the PV
