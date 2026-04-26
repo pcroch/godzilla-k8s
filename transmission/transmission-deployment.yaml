@@ -1,61 +1,54 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.34.0 (cbf2835db)
-  labels:
-    io.kompose.service: transmission
   name: transmission
+  labels:
+    app: transmission
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # Important for torrents: only one instance can write to the DB at a time
   selector:
     matchLabels:
-      io.kompose.service: transmission
-  strategy:
-    type: Recreate
+      app: transmission
   template:
     metadata:
-      annotations:
-        kompose.cmd: kompose convert
-        kompose.version: 1.34.0 (cbf2835db)
       labels:
-        io.kompose.service: transmission
+        app: transmission
     spec:
       containers:
-        - env:
-            - name: PGID
-              value: "0"
-            - name: PUID
-              value: "0"
-            - name: TZ
-              value: Etc/UTC/Brussels
-            - name: USER
-              value: pierre
+        - name: transmission
           image: lscr.io/linuxserver/transmission:latest
-          name: transmission
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: "Europe/Brussels"
+            - name: USER
+              value: "pierre"
+            # Add PASS and WHITELIST here if needed
           ports:
             - containerPort: 9091
-              protocol: TCP
             - containerPort: 51413
               protocol: TCP
             - containerPort: 51413
               protocol: UDP
           volumeMounts:
-            - mountPath: /config
-              name: transmission-claim0
-            - mountPath: /downloads
-              name: transmission-claim1
-            - mountPath: /watch
-              name: transmission-claim2
-      restartPolicy: Always
+            - name: config
+              mountPath: /config
+            - name: downloads
+              mountPath: /downloads
+            - name: watch
+              mountPath: /watch
       volumes:
-        - name: transmission-claim0
+        - name: config
           persistentVolumeClaim:
-            claimName: transmission-claim0
-        - name: transmission-claim1
+            claimName: transmission-config-pvc
+        - name: downloads
           persistentVolumeClaim:
-            claimName: transmission-claim1
-        - name: transmission-claim2
+            claimName: transmission-downloads-pvc
+        - name: watch
           persistentVolumeClaim:
-            claimName: transmission-claim2
+            claimName: transmission-watch-pvc
