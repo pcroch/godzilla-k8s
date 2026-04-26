@@ -21,14 +21,11 @@ spec:
           image: lscr.io/linuxserver/transmission:latest
           env:
             - name: PUID
-              value: "1000"
+              value: "0"
             - name: PGID
-              value: "1000"
+              value: "0"
             - name: TZ
               value: "Europe/Brussels"
-            - name: USER
-              value: "pierre"
-            # Add PASS and WHITELIST here if needed
           ports:
             - containerPort: 9091
             - containerPort: 51413
