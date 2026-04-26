@@ -3,6 +3,9 @@ kind: PersistentVolume
 metadata:
   name: transmission-config-pv
 spec:
+  claimRef:
+    name: transmission-config-pvc
+    namespace: default
   capacity:
     storage: 1Gi
   accessModes:
@@ -17,6 +20,9 @@ kind: PersistentVolume
 metadata:
   name: transmission-downloads-pv
 spec:
+  claimRef:
+    name: transmission-downloads-pvc
+    namespace: default
   capacity:
     storage: 50Gi
   accessModes:
@@ -31,6 +37,9 @@ kind: PersistentVolume
 metadata:
   name: transmission-watch-pv
 spec:
+  claimRef:
+    name: transmission-watch-pvc
+    namespace: default
   capacity:
     storage: 1Gi
   accessModes:
