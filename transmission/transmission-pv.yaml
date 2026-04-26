@@ -1,50 +1,22 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: transmission-config-pv
+  name: transmission-pv
 spec:
-  claimRef:
-    name: transmission-config-pvc
-    namespace: default
   capacity:
-    storage: 1Gi
+    storage: 10Gi
   accessModes:
     - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: manual
   hostPath:
     path: /docker-images/transmission-config
 ---
 apiVersion: v1
-kind: PersistentVolume
+kind: PersistentVolumeClaim
 metadata:
-  name: transmission-downloads-pv
+  name: transmission-pvc
 spec:
-  claimRef:
-    name: transmission-downloads-pvc
-    namespace: default
-  capacity:
-    storage: 50Gi
   accessModes:
     - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: manual
-  hostPath:
-    path: /media/share/video/downloads
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: transmission-watch-pv
-spec:
-  claimRef:
-    name: transmission-watch-pvc
-    namespace: default
-  capacity:
-    storage: 1Gi
-  accessModes:
-    - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: manual
-  hostPath:
-    path: /media/share/video
+  resources:
+    requests:
+      storage: 10Gi

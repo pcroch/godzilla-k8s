@@ -6,8 +6,6 @@ metadata:
     app: transmission
 spec:
   replicas: 1
-  strategy:
-    type: Recreate # Important for torrents: only one instance can write to the DB at a time
   selector:
     matchLabels:
       app: transmission
@@ -25,27 +23,29 @@ spec:
             - name: PGID
               value: "0"
             - name: TZ
-              value: "Europe/Brussels"
+              value: "Etc/UTC/Brussels"
+            - name: USER
+              value: "admin"      # Replace with your user
+            - name: PASS
+              value: "password"   # Replace with your pass
           ports:
             - containerPort: 9091
+              name: web-ui
             - containerPort: 51413
+              name: peer-tcp
               protocol: TCP
             - containerPort: 51413
+              name: peer-udp
               protocol: UDP
           volumeMounts:
-            - name: config
+            - name: config-storage
               mountPath: /config
-            - name: downloads
-              mountPath: /downloads
-            - name: watch
+            - name: watch-storage
               mountPath: /watch
       volumes:
-        - name: config
+        - name: config-storage
           persistentVolumeClaim:
-            claimName: transmission-config-pvc
-        - name: downloads
-          persistentVolumeClaim:
-            claimName: transmission-downloads-pvc
-        - name: watch
-          persistentVolumeClaim:
-            claimName: transmission-watch-pvc
+            claimName: transmission-pvc
+        - name: watch-storage
+          hostPath:
+            path: /media/share/video
