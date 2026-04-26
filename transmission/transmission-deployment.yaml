@@ -30,8 +30,6 @@ spec:
               value: "0"
             - name: TZ
               value: Etc/UTC/Brussels
-            - name: USER
-              value: pierre
           image: lscr.io/linuxserver/transmission:latest
           name: transmission
           ports:
