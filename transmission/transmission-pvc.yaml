@@ -3,6 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: transmission-config-pvc
 spec:
+  storageClassName: manual # <--- Add this line
   accessModes: ["ReadWriteOnce"]
   resources:
     requests:
@@ -13,6 +14,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: transmission-downloads-pvc
 spec:
+  storageClassName: manual # <--- Add this line
   accessModes: ["ReadWriteOnce"]
   resources:
     requests:
@@ -23,6 +25,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: transmission-watch-pvc
 spec:
+  storageClassName: manual # <--- Add this line
   accessModes: ["ReadWriteOnce"]
   resources:
     requests:
