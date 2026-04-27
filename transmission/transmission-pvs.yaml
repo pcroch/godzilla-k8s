@@ -4,7 +4,7 @@ metadata:
   name: transmission-config-pv
 spec:
   capacity:
-    storage: 250Mi # Just a label; it won't actually take up 10TB of space
+    storage: 250Mi
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
@@ -22,4 +22,4 @@ spec:
     - ReadWriteOnce
   storageClassName: manual
   hostPath:
-    path: /media/share/video # Physical location of your app settings
+    path: /media/share/video
