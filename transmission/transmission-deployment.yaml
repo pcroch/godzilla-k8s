@@ -43,9 +43,11 @@ spec:
             - mountPath: /config
               name: config-vol
             - mountPath: /downloads
+              subPath: downloads
               name: download-vol
             - mountPath: /watch
-              name: watch-vol
+              subPath: watch
+              name: download-vol
       restartPolicy: Always
       volumes:
         - name: config-vol
@@ -53,7 +55,4 @@ spec:
             claimName: transmission-config-pvc
         - name: download-vol
           persistentVolumeClaim:
-            claimName: transmission-pvc
-        - name: watch-vol
-          persistentVolumeClaim:
-            claimName: transmission-pvc
+            claimName: transmission-download-pvc

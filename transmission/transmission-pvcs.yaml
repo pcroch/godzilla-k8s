@@ -9,12 +9,12 @@ spec:
   resources:
     requests:
       storage: 250Mi
-  volumeName: transmission-config-pv # This must be 2 spaces from 'spec'
+  volumeName: transmission-config-pv
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: transmission-pvc
+  name: transmission-download-pvc
 spec:
   storageClassName: manual
   accessModes:
@@ -22,4 +22,4 @@ spec:
   resources:
     requests:
       storage: 1Ti
-  volumeName: transmission-download-pv # This must be 2 spaces from 'spec'
+  volumeName: transmission-download-pv
