@@ -3,12 +3,14 @@ kind: Service
 metadata:
   name: transmission
 spec:
+  type: NodePort
   selector:
     io.kompose.service: transmission
   ports:
     - name: web
       port: 9091
       targetPort: 9091
+      nodePort: 9091   # Port you type in your browser (localhost:9999)~
     - name: torrent-tcp
       port: 51413
       targetPort: 51413
