@@ -45,12 +45,12 @@ spec:
             - mountPath: /downloads
               name: download-vol
             - mountPath: /
-              name: watch-vol
+              name: download-vol
       restartPolicy: Always
       volumes:
         - name: config-vol
           persistentVolumeClaim:
-            claimName: transmission-config
+            claimName: transmission-config-pvc
         - name: download-vol
           persistentVolumeClaim:
-            claimName: transmission-dl
+            claimName: transmission-pvc

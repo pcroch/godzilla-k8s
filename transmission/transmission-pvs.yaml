@@ -1,20 +1,20 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: transmission-config
+  name: transmission-config-pv
 spec:
   capacity:
-    storage: 10Ti # Just a label; it won't actually take up 10TB of space
+    storage: 250mi # Just a label; it won't actually take up 10TB of space
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
   hostPath:
-    path: /docker-images/transmission-config # Physical location of your movies/shows
+    path: /docker-images/transmission-config
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: transmission-dl
+  name: transmission-download-pv
 spec:
   capacity:
     storage: 1ti
@@ -23,8 +23,3 @@ spec:
   storageClassName: manual
   hostPath:
     path: /media/share/video # Physical location of your app settings
-
-#
-#      - /docker-images/transmission-config:/config
-#      - /media/share/video/downloads:/downloads # downloads path should be removd from media file
-#      - /media/share/video:/watch
