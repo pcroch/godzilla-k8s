@@ -40,17 +40,20 @@ spec:
             - containerPort: 51413
               protocol: UDP
           volumeMounts:
-            - mountPath: /
+            - mountPath: /config
               name: config-vol
             - mountPath: /downloads
               name: download-vol
-            - mountPath: /
-              name: download-vol
+            - mountPath: /watch
+              name: watch-vol
       restartPolicy: Always
       volumes:
         - name: config-vol
           persistentVolumeClaim:
             claimName: transmission-config-pvc
         - name: download-vol
+          persistentVolumeClaim:
+            claimName: transmission-pvc
+        - name: watch-vol
           persistentVolumeClaim:
             claimName: transmission-pvc

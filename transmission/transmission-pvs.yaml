@@ -4,7 +4,7 @@ metadata:
   name: transmission-config-pv
 spec:
   capacity:
-    storage: 250mi # Just a label; it won't actually take up 10TB of space
+    storage: 250Mi # Just a label; it won't actually take up 10TB of space
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
@@ -17,7 +17,7 @@ metadata:
   name: transmission-download-pv
 spec:
   capacity:
-    storage: 1ti
+    storage: 1Ti
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
