@@ -1,37 +1,22 @@
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: wireguard-config
-  labels:
-    app.kubernetes.io/name: wireguard
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 100Mi
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: wireguard
-  labels:
-    app.kubernetes.io/name: wireguard
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: wireguard
+      io.kompose.service: wireguard
   strategy:
-    type: Recreate  # Keeps RWO volume attachment safe during updates
+    type: Recreate
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: wireguard
+        io.kompose.service: wireguard
     spec:
       containers:
         - name: wireguard
-          image: lscr.io/linuxserver/wireguard:latest # Consider pinning to a specific version tag
+          image: lscr.io/linuxserver/wireguard:latest
           env:
             - name: ALLOWEDIPS
               value: "0.0.0.0/0"
@@ -46,19 +31,16 @@ spec:
             - name: SERVERPORT
               value: "51820"
             - name: SERVERURL
-              value: "auto" # Replace with your public IP or Domain name
+              value: "italiens.duckdns.org" # Swapped to your DuckDNS domain!
             - name: TZ
               value: "Etc/UTC"
           ports:
             - containerPort: 51820
-              name: vpn-udp
               protocol: UDP
           securityContext:
             capabilities:
               add:
                 - NET_ADMIN
-                # - SYS_MODULE # Remove this if your K8s node kernel already supports Wireguard
-            privileged: false
           resources:
             limits:
               cpu: "500m"
@@ -72,4 +54,4 @@ spec:
       volumes:
         - name: wireguard-storage
           persistentVolumeClaim:
-            claimName: wireguard-config
+            claimName: wireguard-claim0
