@@ -1,4 +1,4 @@
-piVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx
@@ -14,7 +14,7 @@ spec:
       labels:
         io.kompose.service: nginx
     spec:
-      hostNetwork: true # Binds directly to Godzilla's ports 80 and 443
+      hostNetwork: true  # Binds directly to Godzilla's native ports 80/443
       containers:
         - name: nginx
           image: nginx:alpine
