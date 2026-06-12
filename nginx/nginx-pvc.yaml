@@ -5,6 +5,7 @@ metadata:
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: manual
+  volumeName: nginx-config-pv  # <--- FORCE BIND TO THIS PV
   resources:
     requests:
       storage: 1Gi
@@ -16,6 +17,7 @@ metadata:
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: manual
+  volumeName: nginx-ssl-pv     # <--- FORCE BIND TO THIS PV
   resources:
     requests:
       storage: 1Gi
