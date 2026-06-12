@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+piVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx
@@ -7,22 +7,23 @@ spec:
   selector:
     matchLabels:
       io.kompose.service: nginx
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         io.kompose.service: nginx
     spec:
-      hostNetwork: true
+      hostNetwork: true # Binds directly to Godzilla's ports 80 and 443
       containers:
         - name: nginx
-          image: nginx
+          image: nginx:alpine
           env:
             - name: TZ
               value: Etc/Brussels
           ports:
             - containerPort: 80
             - containerPort: 443
-              hostPort: 443
           volumeMounts:
             # Main Config File
             - name: nginx-config
@@ -33,7 +34,7 @@ spec:
             - name: nginx-config
               mountPath: /etc/nginx/conf.d
               subPath: conf.d
-            # SSL Certificates (mapping the live structure)
+            # SSL Certificates
             - name: nginx-ssl
               mountPath: /etc/nginx/ssl/live/lasagnes.duckdns.org
               subPath: lasagnes

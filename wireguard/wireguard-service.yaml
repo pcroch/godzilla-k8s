@@ -2,15 +2,13 @@ apiVersion: v1
 kind: Service
 metadata:
   name: wireguard
-  labels:
-    app.kubernetes.io/name: wireguard
 spec:
-  type: NodePort # Use LoadBalancer if you are on AWS/GKE/Azure
+  type: NodePort
+  selector:
+    io.kompose.service: wireguard
   ports:
-    - name: vpn-udp
+    - name: "51820"
       port: 51820
       protocol: UDP
       targetPort: 51820
-      nodePort: 31820 # External clients will connect to <Node-IP>:31820
-  selector:
-    app.kubernetes.io/name: wireguard
+      nodePort: 31820   # External port on Godzilla (30000-32767 range)

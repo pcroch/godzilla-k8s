@@ -1,23 +1,21 @@
 apiVersion: v1
-kind: PersistentVolume
+kind: PersistentVolumeClaim
 metadata:
-  name: nginx-config-pv
+  name: nginx-config-pvc
 spec:
-  capacity:
-    storage: 1Gi
   accessModes: [ReadWriteOnce]
   storageClassName: manual
-  hostPath:
-    path: /docker-images/nginx # Points to your root nginx folder
+  resources:
+    requests:
+      storage: 1Gi
 ---
 apiVersion: v1
-kind: PersistentVolume
+kind: PersistentVolumeClaim
 metadata:
-  name: nginx-ssl-pv
+  name: nginx-ssl-pvc
 spec:
-  capacity:
-    storage: 1Gi
   accessModes: [ReadWriteOnce]
   storageClassName: manual
-  hostPath:
-    path: /docker-images/nginx/ssl # Points to your root ssl folder
+  resources:
+    requests:
+      storage: 1Gi
