@@ -29,7 +29,7 @@ spec:
             - name: TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: duckdns-token
+                  name: new-duckdns-token
                   key: token
             - name: TZ
               value: Etc/Brussels
