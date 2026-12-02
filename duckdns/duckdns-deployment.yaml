@@ -27,7 +27,10 @@ spec:
             - name: SUBDOMAINS
               value: lasagnes,casques,italiens,claviers
             - name: TOKEN
-              value: 822e6404-f679-436f-b1a6-6fa0d918f5f7
+              valueFrom:
+                secretKeyRef:
+                  name: duckdns-token
+                  key: token
             - name: TZ
               value: Etc/Brussels
           image: lscr.io/linuxserver/duckdns:latest
